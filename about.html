@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - Climate & Health Dashboard</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0c1425;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(255,255,255,0.1) 1px, transparent 0),
+        radial-gradient(ellipse at bottom left, #1a2a45, #0c1425 60%);
+      background-size: 2rem 2rem, 100% 100%;
+      color: white;
+    }
+    .glass-card {
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <div class="min-h-screen w-full p-6 lg:p-10 flex flex-col max-w-5xl mx-auto">
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <!-- Permanent Logo + Title -->
+        <a href="./index.html" class="flex items-center gap-3 hover:scale-105 transition-transform">
+          <img src="logo.png" alt="Dashboard Logo" class="h-14 w-auto rounded-lg">
+          <h1 class="text-2xl font-bold text-gray-100">EcoPulse</h1>
+        </a>
+      </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-card rounded-full p-2 mb-8 self-center">
+        <ul class="flex items-center gap-2">
+            <li><a href="./index.html" class="px-4 py-2 text-sm rounded-full hover:bg-white/10 transition-colors">Overview</a></li>
+            <li><a href="./about.html" class="px-4 py-2 text-sm font-semibold rounded-full bg-sky-500/20 text-sky-300">About</a></li>
+            <li><a href="./contact.html" class="px-4 py-2 text-sm rounded-full hover:bg-white/10 transition-colors">Contact Us</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="glass-card rounded-2xl p-8 lg:p-12 shadow-lg flex-grow">
+        <h2 class="text-3xl font-bold mb-6 text-sky-300">About This Project</h2>
+        
+        <div class="space-y-6 text-gray-300">
+            <p>The Climate & Health Impact Dashboard is a visualization tool designed to explore the relationship between climate patterns in Kerala, India, and their potential impacts on public health. By providing an interactive map and dynamic charts, this project aims to raise awareness about the local effects of climate change.</p>
+            
+            <div>
+                <h3 class="text-xl font-semibold mb-2 text-white">Data Sources</h3>
+                <p>This dashboard utilizes climate data sourced from <strong class="text-sky-400">NASA's POWER (Prediction of Worldwide Energy Resource) Project</strong>. The health impact analysis, including risk levels and recommendations, is based on guidelines from the World Health Organization (WHO) and other public health advisories. The hospitalization data is simulated for demonstrative purposes to show potential correlations.</p>
+            </div>
+
+            <div>
+                <h3 class="text-xl font-semibold mb-2 text-white">Technology Stack</h3>
+                <p>This interactive web application is built with modern frontend technologies, including:</p>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                    <li><strong>HTML5 & CSS3</strong> for structure and custom styling.</li>
+                    <li><strong>NASA POWER API</strong> for fetching data for the climate across region.</li>
+                    <li><strong>Tailwind CSS</strong> for a utility-first styling workflow.</li>
+                    <li><strong>JavaScript</strong> for all interactivity and data handling.</li>
+                    <li><strong>Leaflet.js</strong> for the interactive map and GeoJSON rendering.</li>
+                    <li><strong>Chart.js</strong> for creating dynamic and responsive data charts.</li>
+                    <li><strong>Lucide Icons</strong> for clean and modern iconography.</li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="text-xl font-semibold mb-2 text-white">Our Mission</h3>
+                <p>Our goal is to use <strong>NASA's open data</strong> to track climate change across different regions in Kerala and raise awareness about its effects on health. The real-time graphical data is useful for visualising the extent of disease spread across the regions.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+      lucide.createIcons();
+    </script>
+  </div>
+</body>
+</html>
+

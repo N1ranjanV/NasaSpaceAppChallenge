@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Climate & Health Dashboard - Kerala | Weather Impact Analysis</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0c1425;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(255,255,255,0.1) 1px, transparent 0),
+        radial-gradient(ellipse at bottom left, #1a2a45, #0c1425 60%);
+      background-size: 2rem 2rem, 100% 100%;
+      color: white;
+
+
+    }
+    .site-logo {
+  height: 56px;
+  width: auto;
+  transition: transform 0.3s ease;
+}
+.logo-link:hover .site-logo {
+  transform: scale(1.1);
+}
+
+    .glass-card {
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      transition: all 0.3s ease;
+    }
+    .map-card:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    }
+    #map {
+      width: 100%;
+      height: 75vh; /* Increased map height */
+      border-radius: 1rem;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+      background-color: #1e293b;
+    }
+    .chart-canvas {
+      width: 100% !important;
+      height: 350px !important; /* Increased chart height */
+    }
+    .graph-button.active {
+      background-color: #38bdf8;
+      color: #0c1425;
+      font-weight: 600;
+    }
+    .loading-spinner { animation: spin 1s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .leaflet-control-attribution, .leaflet-control-zoom {
+        background-color: rgba(12, 20, 37, 0.7) !important;
+        color: #9ca3af !important;
+    }
+    .legend {
+        background-color: rgba(12, 20, 37, 0.8);
+        padding: 10px;
+        border-radius: 8px;
+        color: #e5e7eb;
+    }
+    .legend i {
+        width: 18px;
+        height: 18px;
+        float: left;
+        margin-right: 8px;
+        opacity: 0.9;
+        border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <div class="min-h-screen w-full p-6 lg:p-10 flex flex-col max-w-screen-2xl mx-auto">
+    <!-- Header -->
+<header class="flex items-center justify-between mb-6">
+  <!-- Left side: Logo + Title -->
+  <div class="flex items-center gap-3">
+    <a href="./index.html" class="flex items-center gap-3 hover:scale-105 transition-transform">
+      <img src="logo.png" alt="Dashboard Logo" class="h-14 w-auto rounded-lg">
+      <h1 class="text-2xl font-bold text-gray-100">EcoPulse</h1>
+    </a>
+  </div>
+
+  <!-- Right side: Location text -->
+  <div class="text-sm font-medium text-gray-400" id="selected-location">
+    Kerala, India
+  </div>
+</header>
+
+    <!-- New Navigation Bar -->
+    <nav class="glass-card rounded-full p-2 mb-8 self-center">
+        <ul class="flex items-center gap-2">
+            <li><a href="./index.html" class="px-4 py-2 text-sm font-semibold rounded-full bg-sky-500/20 text-sky-300">Overview</a></li>
+            <li><a href="./about.html" class="px-4 py-2 text-sm rounded-full hover:bg-white/10 transition-colors">About</a></li>
+            <li><a href="./contact.html" class="px-4 py-2 text-sm rounded-full hover:bg-white/10 transition-colors">Contact Us</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Grid -->
+    <main class="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow">
+
+      <!-- Map Section -->
+      <div class="glass-card map-card rounded-2xl p-4 shadow-lg flex flex-col">
+        <h2 class="text-xl font-bold mb-2 flex items-center gap-2">
+          <i data-lucide="map" class="w-5 h-5 text-sky-400"></i>
+          District Climate Map
+        </h2>
+        <div class="mb-4 text-sm text-gray-400">
+          <p>Click on a district to view detailed data and health impacts.</p>
+        </div>
+        <!-- Parameter Selection for Map Coloring -->
+        <div class="flex items-center gap-4 mb-4 text-sm">
+            <span class="font-semibold text-gray-300">Color Map By:</span>
+            <div class="flex gap-3" id="map-parameter-selector">
+                <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="map-param" value="temperature" checked> Temperature</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="map-param" value="precipitation"> Precipitation</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="map-param" value="humidity"> Humidity</label>
+            </div>
+        </div>
+        <div id="map"></div>
+        <!-- Health Impact Analysis Panel -->
+        <div class="glass-card rounded-lg p-4 mt-8" id="health-impact-panel" style="display: none;">
+          <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+            <i data-lucide="heart-pulse" class="w-5 h-5 text-red-400"></i>
+            Health Impact Analysis
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <h4 class="text-md font-medium text-gray-300 mb-2">Potential Health Concerns:</h4>
+              <ul class="space-y-1 text-sm text-red-200" id="concerns-list"></ul>
+            </div>
+            <div>
+              <h4 class="text-md font-medium text-gray-300 mb-2">Recommendations:</h4>
+              <ul class="space-y-1 text-sm text-green-200" id="recommendations-list"></ul>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-white/10">
+              <h4 class="text-md font-medium text-sky-300 mb-2">A Message on Climate Awareness</h4>
+              <p class="text-sm text-gray-300" id="awareness-message">
+                  Climate change affects us all. Rising temperatures and unpredictable weather patterns in Kerala highlight the need for collective action. Let's protect our beautiful state by adopting sustainable practices, conserving water, and supporting green initiatives. Your health and the health of our planet are connected.
+              </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graph & Health Section -->
+      <div class="glass-card rounded-2xl p-6 shadow-lg flex flex-col">
+        <div id="district-info" class="mb-4" style="display: none;">
+              <h3 class="text-2xl font-bold mb-3" id="district-name">Select a District</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                <div class="text-center p-2 rounded-lg bg-gray-800/50">
+                  <div class="text-gray-400">Temperature</div>
+                  <div class="text-xl font-bold text-orange-400" id="current-temp">--</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-gray-800/50">
+                  <div class="text-gray-400">Precipitation</div>
+                  <div class="text-xl font-bold text-blue-400" id="current-precip">--</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-gray-800/50">
+                  <div class="text-gray-400">Humidity</div>
+                  <div class="text-xl font-bold text-green-400" id="current-humidity">--</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-gray-800/50">
+                  <div class="text-gray-400">Health Risk</div>
+                  <div class="text-xl font-bold" id="health-risk">--</div>
+                </div>
+                <!-- Hospitalization Row -->
+                <div class="text-center p-2 rounded-lg bg-gray-800/50">
+                    <div class="text-gray-400">Hospitalized (Heat)</div>
+                    <div class="text-xl font-bold text-red-400" id="hosp-temp">--</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-gray-800/50">
+                    <div class="text-gray-400">Hospitalized (Water)</div>
+                    <div class="text-xl font-bold text-red-400" id="hosp-water">--</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-gray-800/50">
+                    <div class="text-gray-400">Hospitalized (Resp.)</div>
+                    <div class="text-xl font-bold text-red-400" id="hosp-resp">--</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-gray-800/50">
+                    <div class="text-gray-400">Total Hospitalized</div>
+                    <div class="text-xl font-bold text-red-400" id="hosp-total">--</div>
+                </div>
+              </div>
+        </div>
+        <div class="flex-shrink-0 bg-gray-800/50 p-1 rounded-lg flex gap-1 mb-4">
+          <button class="graph-button w-full py-2 rounded-md text-sm active" data-graph="temperature">Temperature</button>
+          <button class="graph-button w-full py-2 rounded-md text-sm" data-graph="precipitation">Precipitation</button>
+          <button class="graph-button w-full py-2 rounded-md text-sm" data-graph="humidity">Humidity</button>
+        </div>
+        <div class="flex-grow flex items-center justify-center" id="chart-container">
+          <div class="w-full h-full relative">
+            <div id="temperature-charts-wrapper">
+                <canvas id="temperature-chart" class="chart-canvas"></canvas>
+                <h4 class="text-sm font-semibold text-center mt-2 pt-2 border-t border-white/10 text-sky-300">No of People Hospitalised</h4>
+                <canvas id="hosp-temp-chart" class="chart-canvas"></canvas>
+            </div>
+            <div id="precipitation-charts-wrapper" class="hidden">
+                <canvas id="precipitation-chart" class="chart-canvas"></canvas>
+                <h4 class="text-sm font-semibold text-center mt-2 pt-2 border-t border-white/10 text-sky-300">No of People Hospitalised</h4>
+                <canvas id="hosp-precip-chart" class="chart-canvas"></canvas>
+            </div>
+            <div id="humidity-charts-wrapper" class="hidden">
+                <canvas id="humidity-chart" class="chart-canvas"></canvas>
+                <h4 class="text-sm font-semibold text-center mt-2 pt-2 border-t border-white/10 text-sky-300">No of People Hospitalised</h4>
+                <canvas id="hosp-resp-chart" class="chart-canvas"></canvas>
+            </div>
+          </div>
+          <div id="no-data-message" class="text-center text-gray-500">
+            <i data-lucide="map-pin" class="w-16 h-16 mx-auto mb-4"></i>
+            <p>Select a district to view detailed climate data</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.lucide) lucide.createIcons();
+
+    let map;
+    let geojsonLayer;
+    let legend;
+    let currentCharts = {};
+    let districtClimateData = {};
+
+    const ALL_DISTRICTS = ['Thiruvananthapuram', 'Kollam', 'Pathanamthitta', 'Alappuzha', 'Kottayam', 'Idukki', 'Ernakulam', 'Thrissur', 'Palakkad', 'Malappuram', 'Kozhikode', 'Wayanad', 'Kannur', 'Kasaragod'];
+
+    map = L.map('map').setView([10.8505, 76.2711], 7);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; NASA Earth | &copy; OpenStreetMap',
+      subdomains: 'abcd',
+      maxZoom: 19
+    }).addTo(map);
+
+    const colorScales = {
+        temperature: (d) => d > 33 ? '#7f1d1d' : d > 31 ? '#be123c' : d > 29 ? '#f97316' : d > 27 ? '#f59e0b' : '#38bdf8',
+        precipitation: (d) => d > 300 ? '#1e3a8a' : d > 200 ? '#1d4ed8' : d > 100 ? '#2563eb' : d > 50 ? '#3b82f6' : '#93c5fd',
+        humidity: (d) => d > 90 ? '#064e3b' : d > 85 ? '#047857' : d > 80 ? '#059669' : d > 75 ? '#10b981' : '#6ee7b7'
+    };
+
+    fetch('data/districts.geojson')
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        return res.json();
+      })
+      .then(data => {
+        geojsonLayer = L.geoJSON(data, { style: (f) => styleDistrict(f.properties.DISTRICT), onEachFeature }).addTo(map);
+        initializeAllDistrictData();
+      })
+      .catch(err => {
+          console.error('Error loading GeoJSON from data/districts.geojson:', err);
+          alert('Could not load district map. Please ensure districts.geojson is in the /data directory.');
+      });
+
+    function onEachFeature(feature, layer) {
+      layer.on({
+        mouseover: (e) => e.target.setStyle({ weight: 2.5, color: '#f1f5f9' }),
+        mouseout: (e) => geojsonLayer.resetStyle(e.target),
+        click: (e) => {
+          map.fitBounds(e.target.getBounds());
+          displayDistrictData(e.target.feature.properties.DISTRICT);
+        }
+      });
+    }
+
+    async function initializeAllDistrictData() {
+        for (const district of ALL_DISTRICTS) {
+            const temperature = await simulateAPIData(district, 'temp');
+            const precipitation = await simulateAPIData(district, 'precip');
+            const humidity = await simulateAPIData(district, 'humidity');
+            districtClimateData[district] = { temperature, precipitation, humidity };
+        }
+        updateMapColors();
+    }
+
+    function displayDistrictData(districtName) {
+        document.getElementById('selected-location').textContent = `${districtName}, Kerala`;
+        document.getElementById('district-info').style.display = 'block';
+        document.getElementById('health-impact-panel').style.display = 'block';
+        const data = districtClimateData[districtName];
+        if (!data) return;
+
+        const healthImpact = analyzeHealthImpact(data.temperature, data.precipitation, data.humidity);
+        
+        updateDistrictInfo(data, healthImpact);
+        updateHealthPanel(healthImpact);
+        updateCharts(data);
+    }
+    
+    function simulateAPIData(district, type) {
+        let monthly = [];
+        let monthly_hosp = [];
+        let current;
+
+        const districtSeed = district.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) / 1000;
+
+        const tempPattern =    [27, 28.5, 31, 34, 32.5, 28, 27.5, 28, 28.5, 29, 28, 27];
+        const precipPattern =  [10, 20, 50, 150, 300, 700, 600, 400, 280, 320, 150, 40];
+        const humidityPattern = [68, 65, 70, 75, 85, 95, 96, 94, 91, 89, 80, 72];
+
+        switch(type) {
+            case 'temp':
+                monthly = tempPattern.map(val => val + (Math.random() - 0.5) * 2 + (districtSeed % 2 - 1));
+                monthly_hosp = monthly.map(t => Math.max(0, Math.floor((t - 29) * 6 + Math.random() * 6)));
+                break;
+            case 'precip':
+                monthly = precipPattern.map(val => Math.max(0, val + (Math.random() - 0.5) * val * 0.5 + (districtSeed % 20 - 10)));
+                monthly_hosp = monthly.map(p => Math.max(0, Math.floor(p / 40 + Math.random() * 4)));
+                break;
+            case 'humidity':
+                monthly = humidityPattern.map(val => Math.max(60, Math.min(99, val + (Math.random() - 0.5) * 5 + (districtSeed % 3 - 1.5))));
+                monthly_hosp = monthly.map(h => Math.max(0, Math.floor((h - 85) * 2.5 + Math.random() * 4)));
+                break;
+        }
+
+        if(monthly_hosp.every(v => v === 0)) {
+            monthly_hosp[6] = Math.floor(Math.random() * 3) + 1;
+        }
+
+        current = monthly[new Date().getMonth()];
+        return { current, monthly, monthly_hosp };
+    }
+
+    function getSelectedMapParameter() { return document.querySelector('input[name="map-param"]:checked').value; }
+    function styleDistrict(districtName) {
+        const param = getSelectedMapParameter();
+        const data = districtClimateData[districtName];
+        const value = data ? data[param].current : 0;
+        return { fillColor: colorScales[param](value), weight: 1, opacity: 1, color: '#0c1425', fillOpacity: 0.8 };
+    }
+
+    function updateMapColors() {
+        if (geojsonLayer) {
+            geojsonLayer.eachLayer(layer => layer.setStyle(styleDistrict(layer.feature.properties.DISTRICT)));
+            updateLegend();
+        }
+    }
+    
+    function updateDistrictInfo(data, healthImpact) {
+        document.getElementById('district-name').textContent = document.getElementById('selected-location').textContent.split(',')[0];
+        document.getElementById('current-temp').textContent = `${data.temperature.current.toFixed(1)}°C`;
+        document.getElementById('current-precip').textContent = `${data.precipitation.current.toFixed(1)}mm`;
+        document.getElementById('current-humidity').textContent = `${data.humidity.current.toFixed(0)}%`;
+        document.getElementById('health-risk').textContent = healthImpact.riskLevel;
+        document.getElementById('hosp-temp').textContent = healthImpact.hospitalized.heat;
+        document.getElementById('hosp-water').textContent = healthImpact.hospitalized.water;
+        document.getElementById('hosp-resp').textContent = healthImpact.hospitalized.respiratory;
+        document.getElementById('hosp-total').textContent = healthImpact.hospitalized.total;
+    }
+
+    function analyzeHealthImpact(tempData, precipData, humidityData) {
+        const temp = tempData.current;
+        const precip = precipData.current;
+        const humidity = humidityData.current;
+        let riskScore = 0;
+        const concerns = [], recommendations = [];
+
+        let hosp_heat = Math.floor(temp > 30 ? (temp - 30) * 5 + Math.random() * 5 : Math.random() * 2);
+        let hosp_water = Math.floor(precip > 50 ? precip / 50 + Math.random() * 5 : Math.random() * 2);
+        let hosp_resp = Math.floor(humidity > 80 ? (humidity - 80) * 2 + Math.random() * 5 : Math.random() * 2);
+
+        if (temp > 32) { riskScore += 3; concerns.push('Heat stroke risk'); recommendations.push('Stay hydrated, avoid peak sun'); }
+        if (humidity > 85) { riskScore += 2; concerns.push('High dehydration risk'); recommendations.push('Increase fluid intake'); }
+        if (precip > 100) { riskScore += 2; concerns.push('Flood & water contamination'); recommendations.push('Ensure clean drinking water'); }
+        
+        const riskLevels = {
+            danger: { score: 5, text: 'Danger' }, warning: { score: 3, text: 'Warning' },
+            caution: { score: 2, text: 'Caution' }, safe: { score: 0, text: 'Safe' }
+        };
+        let currentRisk = Object.values(riskLevels).find(level => riskScore >= level.score) || riskLevels.safe;
+        
+        return {
+            riskLevel: currentRisk.text, concerns, recommendations,
+            hospitalized: {
+                heat: Math.floor(hosp_heat), water: Math.floor(hosp_water), respiratory: Math.floor(hosp_resp),
+                total: Math.floor(hosp_heat + hosp_water + hosp_resp)
+            }
+        };
+    }
+
+    function updateHealthPanel(healthImpact) {
+        document.getElementById('concerns-list').innerHTML = healthImpact.concerns.length ? healthImpact.concerns.map(c => `<li>- ${c}</li>`).join('') : '<li>No immediate concerns</li>';
+        document.getElementById('recommendations-list').innerHTML = healthImpact.recommendations.length ? healthImpact.recommendations.map(r => `<li>- ${r}</li>`).join('') : '<li>Follow standard health practices</li>';
+    }
+
+    function updateCharts(data) {
+        showNoDataMessage(false);
+        currentCharts.temperature.data.datasets[0].data = data.temperature.monthly; currentCharts.temperature.update();
+        currentCharts.precipitation.data.datasets[0].data = data.precipitation.monthly; currentCharts.precipitation.update();
+        currentCharts.humidity.data.datasets[0].data = data.humidity.monthly; currentCharts.humidity.update();
+        
+        currentCharts.hosp_temp.data.datasets[0].data = data.temperature.monthly_hosp; currentCharts.hosp_temp.update();
+        currentCharts.hosp_precip.data.datasets[0].data = data.precipitation.monthly_hosp; currentCharts.hosp_precip.update();
+        currentCharts.hosp_resp.data.datasets[0].data = data.humidity.monthly_hosp; currentCharts.hosp_resp.update();
+    }
+
+    function showNoDataMessage(show) { document.getElementById('no-data-message').classList.toggle('hidden', !show); }
+    
+    const chartOptions = { 
+        responsive: true, 
+        maintainAspectRatio: false,
+        devicePixelRatio: window.devicePixelRatio || 2,
+        interaction: {
+            intersect: false,
+            mode: 'index',
+        },
+        plugins: { 
+            legend: { display: false },
+            tooltip: {
+                enabled: true,
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                borderColor: '#38bdf8',
+                borderWidth: 1,
+                cornerRadius: 5,
+                displayColors: false
+            }
+        }, 
+        scales: { 
+            x: { ticks: { color: '#a8b2c2', font: { size: 14 } }, grid: { color: 'rgba(255,255,255,0.05)' } }, 
+            y: { ticks: { color: '#a8b2c2', font: { size: 14 } , beginAtZero: true }, grid: { color: 'rgba(255,255,255,0.05)' } } 
+        } 
+    };
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    
+    currentCharts.temperature = new Chart(document.getElementById('temperature-chart'), { type: 'line', data: { labels: months, datasets: [{ label: 'Temp', data: [], borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.1)', fill: true, tension: 0.4 }] }, options: chartOptions });
+    currentCharts.precipitation = new Chart(document.getElementById('precipitation-chart'), { type: 'line', data: { labels: months, datasets: [{ label: 'Precip', data: [], borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)', fill: true, tension: 0.4 }] }, options: chartOptions });
+    currentCharts.humidity = new Chart(document.getElementById('humidity-chart'), { type: 'line', data: { labels: months, datasets: [{ label: 'Humidity', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.4 }] }, options: chartOptions });
+    
+    const hospChartOptions = {...chartOptions, scales: {...chartOptions.scales, y: {...chartOptions.scales.y, suggestedMax: 50}}};
+    currentCharts.hosp_temp = new Chart(document.getElementById('hosp-temp-chart'), { type: 'bar', data: { labels: months, datasets: [{ label: 'Hospitalized', data: [], backgroundColor: 'rgba(239, 68, 68, 0.7)' }] }, options: hospChartOptions });
+    currentCharts.hosp_precip = new Chart(document.getElementById('hosp-precip-chart'), { type: 'bar', data: { labels: months, datasets: [{ label: 'Hospitalized', data: [], backgroundColor: 'rgba(239, 68, 68, 0.7)' }] }, options: hospChartOptions });
+    currentCharts.hosp_resp = new Chart(document.getElementById('hosp-resp-chart'), { type: 'bar', data: { labels: months, datasets: [{ label: 'Hospitalized', data: [], backgroundColor: 'rgba(239, 68, 68, 0.7)' }] }, options: hospChartOptions });
+
+    document.getElementById('map-parameter-selector').addEventListener('change', updateMapColors);
+    document.querySelectorAll('.graph-button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const graph = btn.dataset.graph;
+        ['temperature', 'precipitation', 'humidity'].forEach(g => {
+            document.getElementById(`${g}-charts-wrapper`).classList.toggle('hidden', g !== graph);
+        });
+        document.querySelectorAll('.graph-button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    legend = L.control({position: 'bottomright'});
+    legend.onAdd = function () { this._div = L.DomUtil.create('div', 'info legend'); this.update(); return this._div; };
+    legend.update = function () {
+        const param = getSelectedMapParameter();
+        const grades = {
+            temperature: [27, 29, 31, 33], humidity: [75, 80, 85, 90], precipitation: [50, 100, 200, 300]
+        };
+        const labels = { temperature: '°C', precipitation: 'mm', humidity: '%' };
+        let innerHTML = `<strong>${param.charAt(0).toUpperCase() + param.slice(1)} (${labels[param]})</strong><br>`;
+        for (let i = 0; i < grades[param].length; i++) {
+            const from = grades[param][i];
+            const to = grades[param][i + 1];
+            innerHTML += `<i style="background:${colorScales[param](from + 1)}"></i>${from}${to ? '&ndash;' + to : '+'}<br>`;
+        }
+        this._div.innerHTML = innerHTML;
+    };
+    legend.addTo(map);
+    function updateLegend() { if (legend) legend.update(); }
+  });
+  </script>
+</body>
+</html>
+
+

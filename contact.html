@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - Climate & Health Dashboard</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0c1425;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(255,255,255,0.1) 1px, transparent 0),
+        radial-gradient(ellipse at bottom left, #1a2a45, #0c1425 60%);
+      background-size: 2rem 2rem, 100% 100%;
+      color: white;
+    }
+    .glass-card {
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      transition: all 0.3s ease;
+    }
+    .form-input {
+        background-color: rgba(12, 20, 37, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .form-input:focus {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+        outline: none;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <div class="min-h-screen w-full p-6 lg:p-10 flex flex-col max-w-5xl mx-auto">
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <!-- Permanent Logo + Title -->
+        <a href="./index.html" class="flex items-center gap-3 hover:scale-105 transition-transform">
+          <img src="logo.png" alt="Dashboard Logo" class="h-14 w-auto rounded-lg">
+          <h1 class="text-2xl font-bold text-gray-100">EcoPulse</h1>
+        </a>
+      </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-card rounded-full p-2 mb-8 self-center">
+        <ul class="flex items-center gap-2">
+            <li><a href="./index.html" class="px-4 py-2 text-sm rounded-full hover:bg-white/10 transition-colors">Overview</a></li>
+            <li><a href="./about.html" class="px-4 py-2 text-sm rounded-full hover:bg-white/10 transition-colors">About</a></li>
+            <li><a href="./contact.html" class="px-4 py-2 text-sm font-semibold rounded-full bg-sky-500/20 text-sky-300">Contact Us</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="glass-card rounded-2xl p-8 lg:p-12 shadow-lg flex-grow">
+        <h2 class="text-3xl font-bold mb-6 text-sky-300">Get In Touch</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div class="text-gray-300">
+                <p class="mb-4">We welcome your questions, feedback, and collaboration inquiries. Please feel free to reach out to us using the form or through the contact details provided below.</p>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="mail" class="w-5 h-5 text-sky-400"></i>
+                        <a href="mailto:contact@climatedashboard.dev" class="hover:text-sky-300">contact@climatedashboard.dev</a>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="phone" class="w-5 h-5 text-sky-400"></i>
+                        <span>+91 123 456 7890</span>
+                    </div>
+                     <div class="flex items-center gap-3">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-sky-400"></i>
+                        <span>Kochi, Kerala, India</span>
+                    </div>
+                </div>
+            </div>
+
+            <form action="#" method="POST">
+                <div class="space-y-4">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-300 mb-1">Full Name</label>
+                        <input type="text" name="name" id="name" class="form-input w-full px-3 py-2 rounded-lg" required>
+                    </div>
+                     <div>
+                        <label for="email" class="block text-sm font-medium text-gray-300 mb-1">Email Address</label>
+                        <input type="email" name="email" id="email" class="form-input w-full px-3 py-2 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label for="message" class="block text-sm font-medium text-gray-300 mb-1">Message</label>
+                        <textarea name="message" id="message" rows="4" class="form-input w-full px-3 py-2 rounded-lg" required></textarea>
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                            Send Message
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+      lucide.createIcons();
+    </script>
+  </div>
+</body>
+</html>
+
